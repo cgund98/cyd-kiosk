@@ -1,0 +1,93 @@
+# Project instructions
+
+cyd-kiosk turns a CYD (Cheap Yellow Display) into a small always-on kiosk. It
+shows a short list of glanceable utilities, such as a calendar and Home Assistant
+controls, and nothing more. The display is cheap and the device is limited, so
+the scope stays narrow on purpose.
+
+Read [docs/index.md](docs/index.md) first. It names what each docs section is
+for, and every page is listed in [docs/SUMMARY.md](docs/SUMMARY.md).
+
+`docs/` is the mdBook source (`src = "."` in [docs/book.toml](docs/book.toml)).
+`docs/book/` is build output and is gitignored. `docs/proposals/` holds
+point-in-time proposals; it is not listed in `SUMMARY.md`, so it does not render.
+
+## Where to read before you change something
+
+Fill in this table as code lands. Each row names the source of truth and the page
+you must update in the same change.
+
+| You are about to change   | Read                                              | Update in the same change                    |
+| ------------------------- | ------------------------------------------------- | -------------------------------------------- |
+| A configuration option    | TODO: config source                               | [Configuration](docs/reference/configuration.md) |
+| A screen or utility       | TODO: UI source                                   | [Scope](docs/concepts/scope.md) and a how-to guide |
+| Startup wiring, a module  | TODO: entry point                                 | [Architecture](docs/concepts/architecture.md) |
+
+## Proposals
+
+[`docs/proposals/`](docs/proposals/README.md) holds point-in-time proposals. They
+are arguments for a change, not documentation. Nothing there is assumed to match
+the code, and the book does not include them.
+
+- **Write a new proposal** by copying
+  [`docs/proposals/template/proposal.md`](docs/proposals/template/proposal.md)
+  into `docs/proposals/NNNN_short_slug/`. Take the next free number.
+- **Do not edit a proposal to match the code.** When the change lands, fold the
+  outcome into `docs/` and add a status line at the top of the proposal
+  saying where it went.
+- **Link forward, not back.** A superseded proposal links to the one that
+  replaced it. Leave the old text alone.
+
+## Keep the docs current
+
+The docs are part of the change, not a follow-up. When a change makes a page
+wrong, fix the page in the same commit. A page that describes an intention the
+code does not implement is worse than no page.
+
+- **Match the section to the need.** `tutorials/` teaches, `how-to/` finishes a
+  task, `reference/` states facts, `concepts/` covers why (Diátaxis Explanation).
+  A page that does two of those is two pages.
+- **List every page in [SUMMARY.md](docs/SUMMARY.md).** A page that is not
+  listed does not render.
+- **Link with relative paths.** Run `make docs-check` after adding or moving a
+  page. It fails on a target that does not exist.
+- **Write what the code does.** When a page and the code disagree, fix the page,
+  or change the code and say which. A proposal is the one exception: it records
+  what was decided then, and it is not corrected when the code moves.
+- **Fold accepted proposals into the book.** A change that came from
+  [`docs/proposals/`](docs/proposals/README.md) updates the matching page under
+  `docs/` in the same change that lands the code.
+- **Update the opening paragraph when the purpose shifts.** It lives in
+  [index.md](docs/index.md), [README.md](README.md), and
+  [docs/book.toml](docs/book.toml). Keep all three in step.
+- **Match the neighbours.** Sentence-case headings, one job per page, no page that
+  is only a list of links. Read a neighbouring page before adding prose.
+- **README.md stays short.** It says what the project is and links into the four
+  sections. Detail belongs in `docs/`.
+
+## Writing
+
+Write for someone who wants the result, not a tour of the code. Name the specific
+thing, cut the padding, and prefer `is` and `has` over rephrased substitutes.
+
+## Reference links
+
+- [Diátaxis](https://diataxis.fr) — the four kinds of documentation and how to
+  tell them apart.
+- [Diátaxis map](https://diataxis.fr/map/) — pick the right section for a page.
+- [mdBook guide](https://rust-lang.github.io/mdBook/) — `SUMMARY.md`, themes, and
+  the build.
+- [mdBook configuration](https://rust-lang.github.io/mdBook/format/configuration/index.html)
+  — every key in `docs/book.toml`.
+- [CommonMark spec](https://spec.commonmark.org/) — the markdown mdBook parses.
+
+## Commands
+
+| Task             | Command              |
+| ---------------- | -------------------- |
+| Build the docs   | `make docs`          |
+| Serve the docs   | `make docs-serve`    |
+| Check doc links  | `make docs-check`    |
+
+CI runs `make docs-check` and `make docs` on any change under `docs/`, in
+[.github/workflows/docs.yml](.github/workflows/docs.yml).

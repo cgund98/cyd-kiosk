@@ -1,0 +1,9 @@
+[book]
+title = "cyd-kiosk"
+description = "A simple kiosk for a CYD display: calendar, Home Assistant controls, and other glanceable utilities."
+authors = ["Callum Gundlach"]
+src = "."
+
+[output.html]
+git-repository-url = "https://github.com/cgund98/cyd-kiosk"
+edit-url-template = "https://github.com/cgund98/cyd-kiosk/edit/main/docs/{path}"
