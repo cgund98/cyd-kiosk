@@ -35,8 +35,12 @@ func New(regs ...Registration) *Factory {
 	return f
 }
 
-// Built is one utility with its name, title, and settings resolved.
+// Built is one utility with its type, name, title, and settings resolved.
+//
+// Type is what the kiosk picks a view from, so it has to travel with the name:
+// name is a label the user chooses, and two utilities of the same type share it.
 type Built struct {
+	Type     string
 	Name     string
 	Title    string
 	Utility  utility.Utility
@@ -116,6 +120,7 @@ func (f *Factory) Build(cfg Config) ([]Built, error) {
 		}
 
 		built = append(built, Built{
+			Type:     entry.Type,
 			Name:     name,
 			Title:    title,
 			Utility:  u,

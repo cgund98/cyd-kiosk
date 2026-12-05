@@ -70,23 +70,36 @@ Sent on start, before the first heartbeat, and again every five minutes.
 ```json
 {
   "utilities": [
-    { "name": "weather", "title": "Bristol", "staleness_ms": 1800000 }
+    { "type": "weather", "name": "weather", "title": "Bristol", "staleness_ms": 1800000 }
   ]
 }
 ```
 
 | Field          | Meaning                                              |
 | -------------- | ---------------------------------------------------- |
+| `type`         | The adapter. The kiosk picks the view from this.     |
 | `name`         | The state topic segment and the state store key.     |
-| `title`        | The label the tile draws.                            |
-| `staleness_ms` | Age at which the tile counts as stale.               |
+| `title`        | The label the grid entry draws.                      |
+| `staleness_ms` | Age at which the entry counts as stale.              |
+
+`type` and `name` are separate because `name` is a label the user chose: two
+weather utilities named `bristol` and `cardiff` are both drawn, both from the
+weather view. A payload without `type` is read as if `name` were the type, which is
+how the field behaved before it existed.
+
+The split carries into state. A state topic ends in the instance's `name`, while
+the event's `type` stays the adapter's: `cyd-desk.v1.state.weather` for both
+examples above. So the topic says which entry, and the envelope type says what
+shape the payload is. The kiosk normally knows the shape already, from the `type`
+config gave that entry, and only falls back to the envelope when a state arrives
+before config names it.
 
 Array order is draw order. A utility not in the array is not drawn, even if a
 retained state message exists for it.
 
-A kiosk draws at most eight tiles, and one that has no decoder for an entry skips
-it. Entries past the limit are dropped on the device, so keep the list short enough
-for the smallest kiosk that subscribes.
+A kiosk draws at most eight entries, and one whose build has no view for an entry's
+`type` skips it. Entries past the limit are dropped on the device, so keep the list
+short enough for the smallest kiosk that subscribes.
 
 ## Weather payload
 

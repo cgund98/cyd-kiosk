@@ -37,7 +37,12 @@ type Params struct {
 }
 
 // unit is one registered utility with its own publish lock and poll clock.
+//
+// typ is the implementation's type, which a kiosk picks a view from; name is the
+// instance the user configured. They differ whenever config overrides name, which
+// is what lets one implementation run twice.
 type unit struct {
+	typ      string
 	name     string
 	title    string
 	utility  utility.Utility
@@ -80,7 +85,9 @@ func (h *Hub) Register(name, title string, u utility.Utility, s utility.Settings
 		return fmt.Errorf("utility %q is registered twice", name)
 	}
 
-	registered := &unit{name: name, title: title, utility: u, settings: s}
+	// Utility.Name is the implementation's type, not the configured instance name:
+	// a weather utility reports "weather" whatever the YAML calls it.
+	registered := &unit{typ: u.Name(), name: name, title: title, utility: u, settings: s}
 	h.units = append(h.units, registered)
 	h.byName[name] = registered
 

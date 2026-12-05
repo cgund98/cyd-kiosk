@@ -20,6 +20,8 @@
 - [Hub structure](reference/hub/structure.md)
 - [Kiosk structure](reference/kiosk/structure.md)
 - [Kiosk loop](reference/kiosk/loop.md)
+- [Kiosk UI](reference/kiosk/ui.md)
+- [Kiosk styling](reference/kiosk/styling.md)
 
 # Concepts
 

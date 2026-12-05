@@ -109,7 +109,17 @@ bool decodeConfig(Json data, domain::Config& out, uint8_t* droppedOut) {
       continue;
     }
 
-    const Entry* known = find(name);
+    // type chooses the view, name is only the key. They are separate fields so the
+    // user can call a weather utility anything they like, and can run two of them.
+    //
+    // A payload without type predates the field, when the two were the same string.
+    // Falling back to name keeps an older hub working through a staged upgrade.
+    char type[domain::kNameSize];
+    if (!entry.find("type").str(type, sizeof(type)) || type[0] == '\0') {
+      domain::copyText(type, name);
+    }
+
+    const Entry* known = find(type);
     if (known == nullptr) {
       // Config may name a utility this build cannot draw. It is not an error: the
       // hub has one config for every kiosk, and an older kiosk draws less.

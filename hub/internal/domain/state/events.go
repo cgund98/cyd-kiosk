@@ -11,7 +11,12 @@ type ConfigPayload struct {
 func (ConfigPayload) DetailType() string { return event.TypePrefix + ".v1.config" }
 
 // EnabledUtility is one entry in the config payload.
+//
+// Type names the utility's implementation, which is what a kiosk chooses a view
+// from. Name is the key for state topics and the label the user chose, so it is
+// free to differ from Type and the same Type can appear more than once.
 type EnabledUtility struct {
+	Type        string `json:"type"`
 	Name        string `json:"name"`
 	Title       string `json:"title"`
 	StalenessMS int64  `json:"staleness_ms"`

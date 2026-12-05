@@ -37,6 +37,11 @@
 #define LV_USE_BTN 1
 #define LV_USE_OBJ 1
 
+// Some grid icons are generated alpha images rather than font glyphs, so the image
+// widget is in. An image is drawn at its own size and never rotated or zoomed, so
+// nothing here reaches the transform path.
+#define LV_USE_IMG 1
+
 // Not used, and each one pulls in code that would otherwise be linked out.
 #define LV_USE_ANIMIMG 0
 #define LV_USE_CALENDAR 0

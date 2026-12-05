@@ -45,4 +45,7 @@ func TestConfigFixtureKeepsOrder(t *testing.T) {
 	if data.Utilities[0].StalenessMS != 1_800_000 {
 		t.Errorf("staleness_ms = %d", data.Utilities[0].StalenessMS)
 	}
+	if data.Utilities[0].Type != "weather" || data.Utilities[1].Type != "homeassistant" {
+		t.Errorf("types lost: %+v", data.Utilities)
+	}
 }

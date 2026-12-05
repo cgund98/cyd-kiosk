@@ -43,7 +43,16 @@ Outcome consumeState(const ports::Message& message, const char* utility, Context
     name = envelope.utility;
   }
 
-  const wire::Entry* entry = wire::find(name);
+  // The decoder comes from the entry's kind, not from the name. A name is a label
+  // the user chose, so "seattleweather" says nothing about the payload shape; the
+  // config message said this entry is a weather one.
+  //
+  // Before config names the utility there is no record to ask, so the envelope's
+  // type segment is used instead. For a state event that segment is the adapter
+  // type, which is exactly the lookup the registry wants.
+  domain::ValueKind kind = context.store.kindOf(name);
+  const wire::Entry* entry = kind == domain::ValueKind::none ? wire::find(envelope.utility)
+                                                             : wire::forKind(kind);
   if (entry == nullptr) {
     return Outcome::ignored;
   }

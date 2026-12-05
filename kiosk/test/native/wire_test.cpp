@@ -189,9 +189,9 @@ TEST(decode_config_fixture) {
 }
 
 TEST(decode_config_drops_a_utility_this_build_cannot_draw) {
-  const Json data("{\"utilities\":[{\"name\":\"unknown_thing\",\"title\":\"X\","
-                  "\"staleness_ms\":1000},{\"name\":\"weather\",\"title\":\"Bristol\","
-                  "\"staleness_ms\":2000}]}");
+  const Json data("{\"utilities\":[{\"type\":\"unknown_thing\",\"name\":\"unknown_thing\","
+                  "\"title\":\"X\",\"staleness_ms\":1000},{\"type\":\"weather\","
+                  "\"name\":\"weather\",\"title\":\"Bristol\",\"staleness_ms\":2000}]}");
 
   domain::Config config;
   uint8_t dropped = 0;
@@ -199,6 +199,38 @@ TEST(decode_config_drops_a_utility_this_build_cannot_draw) {
   EXPECT_EQ(1, static_cast<int>(config.count));
   EXPECT_EQ(1, static_cast<int>(dropped));
   EXPECT_STREQ("weather", config.entries[0].name);
+}
+
+// The name is the user's label, so it need not resemble the type and two entries
+// of one type are both drawn. That is what makes a config edit a hub-only change.
+TEST(decode_config_takes_the_kind_from_type_not_name) {
+  const Json data("{\"utilities\":[{\"type\":\"weather\",\"name\":\"bristol\","
+                  "\"title\":\"Bristol\",\"staleness_ms\":1000},"
+                  "{\"type\":\"weather\",\"name\":\"cardiff\",\"title\":\"Cardiff\","
+                  "\"staleness_ms\":2000}]}");
+
+  domain::Config config;
+  uint8_t dropped = 0;
+  EXPECT_TRUE(wire::decodeConfig(data, config, &dropped));
+  EXPECT_EQ(2, static_cast<int>(config.count));
+  EXPECT_EQ(0, static_cast<int>(dropped));
+  EXPECT_STREQ("bristol", config.entries[0].name);
+  EXPECT_STREQ("cardiff", config.entries[1].name);
+  EXPECT_TRUE(config.entries[0].kind == domain::ValueKind::weather);
+  EXPECT_TRUE(config.entries[1].kind == domain::ValueKind::weather);
+}
+
+// A payload from a hub that predates the type field: name was the type then.
+TEST(decode_config_falls_back_to_name_when_type_is_absent) {
+  const Json data("{\"utilities\":[{\"name\":\"weather\",\"title\":\"Bristol\","
+                  "\"staleness_ms\":1000}]}");
+
+  domain::Config config;
+  uint8_t dropped = 0;
+  EXPECT_TRUE(wire::decodeConfig(data, config, &dropped));
+  EXPECT_EQ(1, static_cast<int>(config.count));
+  EXPECT_STREQ("weather", config.entries[0].name);
+  EXPECT_TRUE(config.entries[0].kind == domain::ValueKind::weather);
 }
 
 TEST(topics_build_and_classify) {

@@ -61,7 +61,24 @@ expect_clean wire "the store, the model or the overlay queue" \
 # 3. ui/ paints; it never publishes and never parses.
 expect_clean ui "another layer" mqtt wire app
 
-# 4. The transport knows bytes, not utilities.
+# 4. One file per utility view, and they do not know each other. The factory is the
+# only file that names more than one, so a new type cannot reach into another
+# type's widgets.
+for file in "$src"/ui/views/*.h "$src"/ui/views/*.cpp; do
+  base=$(basename "$file")
+  case "$base" in
+    content.h | factory.cpp) continue ;;
+  esac
+  stem="${base%.*}"
+  matches=$(grep -nE '#include[[:space:]]*"ui/views/' "$file" |
+    grep -v '"ui/views/content.h"' | grep -v "\"ui/views/${stem}.h\"" || true)
+  if [[ -n "$matches" ]]; then
+    fail "ui/views/$base may only include ui/views/content.h, not another view:
+$matches"
+  fi
+done
+
+# 5. The transport knows bytes, not utilities.
 expect_clean mqtt "a utility, a payload or the store" \
   domain/store.h domain/model.h domain/event.h domain/value.h wire/decode wire/registry
 

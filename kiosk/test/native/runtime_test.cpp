@@ -31,6 +31,12 @@ struct Fixture {
   }
 
   void pushWeatherState(float temperatureC, uint32_t ageMs = 0) {
+    pushWeatherStateFor("weather", temperatureC, ageMs);
+  }
+
+  // pushWeatherStateFor is one weather instance: the topic segment is the name the
+  // user configured, and the envelope type stays the adapter's.
+  void pushWeatherStateFor(const char* name, float temperatureC, uint32_t ageMs = 0) {
     char payload[768];
     std::snprintf(payload, sizeof(payload),
                   "{\"specversion\":\"1.0\",\"id\":\"m-1\",\"source\":\"/hub\","
@@ -38,7 +44,25 @@ struct Fixture {
                   "\"datacontenttype\":\"application/json\",\"data\":{\"temperature_c\":%.1f,"
                   "\"high_c\":15.1,\"low_c\":8.2,\"condition\":\"rain\",\"is_day\":true}}",
                   static_cast<unsigned>(ageMs), static_cast<double>(temperatureC));
-    transport.push("kiosk/kitchen/state/weather", payload);
+    // The prefix is fixed, so the size is the prefix plus the longest name the
+    // protocol allows, which is what the compiler needs to see.
+    char topic[sizeof("kiosk/kitchen/state/") + domain::kNameSize];
+    std::snprintf(topic, sizeof(topic), "kiosk/kitchen/state/%s", name);
+    transport.push(topic, payload);
+  }
+
+  // pushTwoWeatherConfig is the config a hub publishes for two weather instances
+  // whose names are labels rather than the adapter type.
+  void pushTwoWeatherConfig() {
+    const char* payload =
+        "{\"specversion\":\"1.0\",\"id\":\"m-7\",\"source\":\"/hub\","
+        "\"type\":\"cyd-desk.v1.config\",\"datacontenttype\":\"application/json\","
+        "\"data\":{\"utilities\":["
+        "{\"type\":\"weather\",\"name\":\"seattleweather\",\"title\":\"Seattle\","
+        "\"staleness_ms\":1800000},"
+        "{\"type\":\"weather\",\"name\":\"nycweather\",\"title\":\"New York\","
+        "\"staleness_ms\":1800000}]}}";
+    transport.push("kiosk/kitchen/config", payload);
   }
 
   void pushHomeState(bool on) {
@@ -174,6 +198,53 @@ TEST(runtime_holds_a_state_until_config_names_its_utility) {
   EXPECT_EQ(2, static_cast<int>(f.view.count));
   EXPECT_TRUE(f.view.tiles[0].hasValue);
   EXPECT_TRUE(f.view.tiles[0].status == domain::Status::current);
+}
+
+// A name is a label, so the state topic segment says nothing about the payload
+// shape. This is the case that shows two weather instances titled by city, each
+// with its own value, which is what the hub publishes when a config names them.
+TEST(runtime_two_instances_of_one_type_each_get_their_own_state) {
+  Fixture f;
+  f.pushTwoWeatherConfig();
+  f.tick();
+  EXPECT_EQ(2, static_cast<int>(f.view.count));
+  EXPECT_STREQ("seattleweather", f.view.tiles[0].name);
+  EXPECT_STREQ("Seattle", f.view.tiles[0].title);
+  EXPECT_STREQ("nycweather", f.view.tiles[1].name);
+  EXPECT_TRUE(f.view.tiles[0].kind == domain::ValueKind::weather);
+  EXPECT_TRUE(f.view.tiles[1].kind == domain::ValueKind::weather);
+
+  f.pushWeatherStateFor("seattleweather", 11.0f);
+  f.pushWeatherStateFor("nycweather", 22.0f);
+  f.tick();
+
+  EXPECT_TRUE(f.view.tiles[0].hasValue);
+  EXPECT_TRUE(f.view.tiles[1].hasValue);
+  EXPECT_TRUE(f.view.tiles[0].status == domain::Status::current);
+  EXPECT_TRUE(f.view.tiles[1].status == domain::Status::current);
+
+  // Each entry keeps its own value: a shared topic would collapse these.
+  EXPECT_TRUE(f.view.values[0].weather.temperatureC > 10.9 &&
+              f.view.values[0].weather.temperatureC < 11.1);
+  EXPECT_TRUE(f.view.values[1].weather.temperatureC > 21.9 &&
+              f.view.values[1].weather.temperatureC < 22.1);
+}
+
+// The same thing before config arrives: the envelope's type segment is the only
+// thing that says how to decode it, and the value is held until config names it.
+TEST(runtime_a_state_under_an_unconfigured_name_is_decoded_from_the_envelope_type) {
+  Fixture f;
+  f.pushWeatherStateFor("seattleweather", 11.0f);
+  f.tick();
+  EXPECT_EQ(0, static_cast<int>(f.view.count));
+  EXPECT_TRUE(f.store.hasPendingState());
+
+  f.pushTwoWeatherConfig();
+  f.tick();
+  EXPECT_EQ(2, static_cast<int>(f.view.count));
+  EXPECT_TRUE(f.view.tiles[0].hasValue);
+  EXPECT_TRUE(f.view.values[0].weather.temperatureC > 10.9 &&
+              f.view.values[0].weather.temperatureC < 11.1);
 }
 
 TEST(runtime_a_heartbeat_that_changes_nothing_repaints_nothing) {

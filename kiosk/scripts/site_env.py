@@ -11,13 +11,19 @@ can check them without SCons.
 
 import re
 
-# name in .env, key in [site], fallback, whether the value is a C string literal
+# name in .env, key in [site], fallback, how the value is emitted:
+#
+#   "string"  a C string literal, escaped
+#   "number"  an integer
+#   "flag"    one of CHOICES, emitted as DEFINE(flag)=1 for the named alternative
+#             and 0 for anything else
 FIELDS = [
-    ("KIOSK_ID", "kiosk_id", "kitchen", True),
-    ("BROKER_HOST", "broker_host", "192.168.1.10", True),
-    ("BROKER_PORT", "broker_port", "1883", False),
-    ("WIFI_SSID", "wifi_ssid", "", True),
-    ("WIFI_PASSWORD", "wifi_password", "", True),
+    ("KIOSK_ID", "kiosk_id", "kitchen", "string"),
+    ("BROKER_HOST", "broker_host", "192.168.1.10", "string"),
+    ("BROKER_PORT", "broker_port", "1883", "number"),
+    ("WIFI_SSID", "wifi_ssid", "", "string"),
+    ("WIFI_PASSWORD", "wifi_password", "", "string"),
+    ("TEMPERATURE_UNITS", "temperature_units", "imperial", "flag"),
 ]
 
 # DEFINE is the -D name each field feeds.
@@ -27,6 +33,18 @@ DEFINES = {
     "BROKER_PORT": "KIOSK_DEFAULT_BROKER_PORT",
     "WIFI_SSID": "KIOSK_WIFI_SSID",
     "WIFI_PASSWORD": "KIOSK_WIFI_PASSWORD",
+    "TEMPERATURE_UNITS": "KIOSK_TEMPERATURE_UNITS_METRIC",
+}
+
+# CHOICES lists the values a "flag" field accepts, in lower case. The default is the
+# first when the field's own fallback is not one of them.
+CHOICES = {
+    "TEMPERATURE_UNITS": ("metric",),
+}
+
+# ALLOWED is what a "flag" field will accept, default included.
+ALLOWED = {
+    "TEMPERATURE_UNITS": ("imperial", "metric"),
 }
 
 _ASSIGNMENT = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$")
@@ -88,17 +106,26 @@ def build_flags(env, site, port_override=None):
     flags = ["-DKIOSK_SITE_CONFIGURED=1"]
     chosen = {}
 
-    for name, key, fallback, quoted in FIELDS:
+    for name, key, fallback, kind in FIELDS:
         value = env.get(name)
         if value is None or value == "":
             value = site.get(key, fallback)
         chosen[name] = value
 
-        if not quoted:
+        if kind == "number":
             number = str(value).strip()
             if not number.isdigit():
                 raise ValueError(f"{name} must be a number, got {value!r}")
             flags.append(f"-D{DEFINES[name]}={int(number)}")
+            continue
+
+        if kind == "flag":
+            word = str(value).strip().lower()
+            if word not in ALLOWED[name]:
+                raise ValueError(
+                    f"{name} must be one of {', '.join(ALLOWED[name])}, got {value!r}"
+                )
+            flags.append(f"-D{DEFINES[name]}={1 if word in CHOICES[name] else 0}")
             continue
 
         flags.append(f'-D{DEFINES[name]}=\\"{c_string(str(value))}\\"')
@@ -112,5 +139,6 @@ def summarise(chosen):
     return (
         f"site: kiosk={chosen.get('KIOSK_ID', '')} "
         f"broker={chosen.get('BROKER_HOST', '')}:{chosen.get('BROKER_PORT', '')} "
-        f"wifi={ssid if ssid else '(none, using the saved network)'}"
+        f"wifi={ssid if ssid else '(none, using the saved network)'} "
+        f"units={str(chosen.get('TEMPERATURE_UNITS', 'imperial')).lower()}"
     )

@@ -27,6 +27,15 @@ const Entry* find(const char* name) {
   return nullptr;
 }
 
+const Entry* forKind(domain::ValueKind kind) {
+  for (uint8_t i = 0; i < kEntryCount; ++i) {
+    if (kEntries[i].kind == kind) {
+      return &kEntries[i];
+    }
+  }
+  return nullptr;
+}
+
 uint8_t count() { return kEntryCount; }
 
 const Entry& at(uint8_t index) { return kEntries[index % kEntryCount]; }

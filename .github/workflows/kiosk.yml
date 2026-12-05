@@ -22,3 +22,6 @@ jobs:
         run: python3 kiosk/test/native/test_site_env.py
       - name: Settings loader
         run: python3 kiosk/test/native/test_load_site_env.py
+      # Catches an SVG edited without regenerating the array it produces.
+      - name: Icon asset
+        run: python3 kiosk/test/native/test_icon_from_svg.py

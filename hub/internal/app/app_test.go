@@ -180,8 +180,40 @@ func TestConfigIsPublishedBeforeState(t *testing.T) {
 	if len(data.Utilities) != 1 || data.Utilities[0].Name != "weather" {
 		t.Errorf("config payload = %+v", data)
 	}
+	if data.Utilities[0].Type != "weather" {
+		t.Errorf("type = %q, want the implementation's type", data.Utilities[0].Type)
+	}
 	if data.Utilities[0].StalenessMS != 0 {
 		t.Errorf("staleness_ms = %d", data.Utilities[0].StalenessMS)
+	}
+}
+
+// Two instances of one type differ by name only, and both go on the wire. A kiosk
+// picks its view from type, so this is what lets a config edit add a second one
+// without a reflash.
+func TestTwoInstancesOfOneTypeAreBothPublished(t *testing.T) {
+	h := newHarness(t)
+	for _, name := range []string{"bristol", "cardiff"} {
+		if err := h.hub.Register(name, name+" title", testsupport.NewUtility("weather"),
+			utility.Settings{Interval: 30 * time.Second}); err != nil {
+			t.Fatalf("register %s: %v", name, err)
+		}
+	}
+	h.start(context.Background())
+	h.want(t, 2)
+	h.stop()
+
+	data := decode[state.ConfigPayload](t, h.broker.Published()[0])
+	if len(data.Utilities) != 2 {
+		t.Fatalf("utilities = %d, want 2", len(data.Utilities))
+	}
+	for i, want := range []string{"bristol", "cardiff"} {
+		if data.Utilities[i].Name != want {
+			t.Errorf("utilities[%d].name = %q, want %q", i, data.Utilities[i].Name, want)
+		}
+		if data.Utilities[i].Type != "weather" {
+			t.Errorf("utilities[%d].type = %q", i, data.Utilities[i].Type)
+		}
 	}
 }
 

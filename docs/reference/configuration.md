@@ -65,14 +65,36 @@ own firmware config.
 | Key         | Required | Meaning                                              |
 | ----------- | -------- | ---------------------------------------------------- |
 | `type`      | yes      | The adapter. `weather` today.                         |
-| `name`      | no       | Topic segment and store key. Defaults to `type`.      |
-| `title`     | no       | The label the tile draws. Defaults to `name`.         |
+| `name`      | no       | The instance's key: the state topic segment and the kiosk's store key. Defaults to `type`. Must be unique. |
+| `title`     | no       | The label the grid entry draws. Defaults to `name`.   |
 | `interval`  | no       | Heartbeat. Defaults to the utility's own value.       |
 | `poll`      | no       | Upstream call period. `0s` means every heartbeat.     |
 | `staleness` | no       | Age at which the tile counts as stale.                |
 | `options`   | no       | The adapter's own block.                              |
 
 Only listed utilities run. An empty list is valid and publishes no state.
+
+`type` and `name` do different jobs. `type` is the adapter, and the kiosk chooses a
+view from it. `name` is a label you choose, so `name: bristol` with `type: weather`
+is fine, and one type can appear more than once under different names:
+
+```yaml
+utilities:
+  - type: weather
+    name: bristol
+    title: Bristol
+    options: { latitude: 51.4545, longitude: -2.5879 }
+  - type: weather
+    name: cardiff
+    title: Cardiff
+    options: { latitude: 51.4816, longitude: -3.1791 }
+```
+
+Adding, removing, renaming, or reordering entries changes what the kiosk draws
+without reflashing it. The hub reads this file at startup and publishes the list,
+retained, then repeats it every five minutes. Restart the hub to apply an edit; the
+kiosk follows within one config message, and a kiosk that reboots picks up the
+retained one.
 
 ### Weather options
 

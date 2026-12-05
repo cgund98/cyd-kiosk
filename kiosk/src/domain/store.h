@@ -52,6 +52,10 @@ class Store {
   int indexOf(const char* name) const;
   Status statusOf(uint8_t index, uint32_t nowMs) const;
 
+  // kindOf is what config said this utility is. A state arrives under the
+  // instance name, so this is the only way to know which decoder it needs.
+  ValueKind kindOf(const char* name) const;
+
   // applyConfig rebuilds the table in the message's order. A utility already
   // present keeps its value and its revision; one that disappears is dropped.
   // Returns the number of records whose revision moved.

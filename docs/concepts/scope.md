@@ -15,8 +15,12 @@ phone to check:
 - Other utilities you add, as long as they fit the display and the intent.
 
 The set is chosen per install, not fixed. Which utilities run is a list in the
-hub's YAML file, and the hub publishes that list so the kiosk knows which tiles to
-draw. Adding a utility is a hub change, not a reflash.
+hub's YAML file, and the hub publishes that list so the kiosk knows what to draw.
+Adding a utility is a hub change, not a reflash.
+
+The screen opens on a grid of those utilities. Each one opens on its own page when
+tapped, because a calendar or a set of controls needs more room than a shared grid
+can give it, and closes back to the grid from a button in its top-right corner.
 
 Weather is the first one, and it is read-only: a tile with no controls.
 

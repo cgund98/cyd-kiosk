@@ -14,6 +14,7 @@ func (h *Hub) configData() state.ConfigPayload {
 
 	for _, u := range h.units {
 		utilities = append(utilities, state.EnabledUtility{
+			Type:        u.typ,
 			Name:        u.name,
 			Title:       u.title,
 			StalenessMS: u.settings.Staleness.Milliseconds(),

@@ -67,6 +67,7 @@ BROKER_HOST=192.168.1.10
 BROKER_PORT=1883
 WIFI_SSID=MyNetwork
 WIFI_PASSWORD=correct horse battery staple
+TEMPERATURE_UNITS=imperial
 ```
 
 `.env` is gitignored, so this is where the password goes. Then flash:
@@ -78,7 +79,7 @@ make kiosk-flash
 Every build prints what it resolved, and never the password:
 
 ```text
-site: kiosk=kitchen broker=192.168.1.10:1883 wifi=MyNetwork
+site: kiosk=kitchen broker=192.168.1.10:1883 wifi=MyNetwork units=imperial
 ```
 
 If that line does not appear at the start of the build, the settings never reached
@@ -98,6 +99,26 @@ the INI parser never sees it. A quoted value keeps its spaces; an unquoted one d
 a trailing `#` comment.
 
 Nothing else changes between machines. `.env` is the whole difference.
+
+### Temperature units
+
+`TEMPERATURE_UNITS` is `imperial` or `metric`, and anything else fails the build
+with a message naming the field. It defaults to `imperial`, which is the value
+committed in `[site]`. It only changes what the panel prints: the hub publishes
+celsius whatever this is set to, so one hub can serve a metric kitchen display and
+an imperial one.
+
+```ini
+TEMPERATURE_UNITS=metric
+```
+
+Set it in `.env` per device, or in `[site]` to change the default for every build.
+Like the other `[site]` values it is compiled in, so changing it means a rebuild and
+a reflash. The boot log prints the scale it was built with:
+
+```text
+settings: nvs+build kiosk=kitchen broker=192.168.1.10:1883 units=imperial
+```
 
 ### Without a .env file
 
@@ -395,10 +416,14 @@ is wrong, not the calibration.
 1. A minute after boot, `received` is climbing.
 2. Before any config arrives, the screen says why: `No Wi-Fi`, `Broker
    unreachable`, or `Waiting for the hub`. It is never blank.
-3. The hub's config message replaces that with one tile per utility in its list, in
-   order.
-4. Each tile shows its value, or `--` until the first state arrives.
-5. Tapping a Home Assistant tile publishes an intent: the hub logs it, and the
-   tile clears its busy marker when the reply lands or after five seconds.
-6. Stopping the hub leaves the tiles showing their last value, and each goes stale
-   after its own `staleness` window.
+3. The hub's config message replaces that with the utilities grid: one icon per
+   utility in its list, in order. More than six entries scrolls.
+4. Tapping an icon opens that utility on the whole screen. The back button in the
+   top-right corner returns to the grid.
+5. A weather view shows current conditions and the day's range. A Home Assistant
+   view shows the entity and one toggle; tapping it publishes an intent, the hub
+   logs it, and the view clears its `Sending...` marker when the reply lands or
+   after five seconds.
+6. Stopping the hub leaves the last value in each view, and a utility goes stale
+   after its own `staleness` window. The grid marks a stale entry with `!` without
+   opening it.

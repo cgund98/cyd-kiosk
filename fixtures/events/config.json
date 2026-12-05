@@ -7,8 +7,8 @@
   "datacontenttype": "application/json",
   "data": {
     "utilities": [
-      { "name": "weather", "title": "Bristol", "staleness_ms": 1800000 },
-      { "name": "homeassistant", "title": "Home", "staleness_ms": 600000 }
+      { "type": "weather", "name": "weather", "title": "Bristol", "staleness_ms": 1800000 },
+      { "type": "homeassistant", "name": "homeassistant", "title": "Home", "staleness_ms": 600000 }
     ]
   }
 }

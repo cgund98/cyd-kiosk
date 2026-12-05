@@ -1,7 +1,8 @@
 # kiosk
 
 C++ firmware for the CYD: joins the broker, holds one record per utility, draws a
-tile per entry in the hub's config message, and publishes taps as intents.
+grid of entries from the hub's config message with one full-screen view behind each,
+and publishes taps as intents.
 
 The layers and the rule that keeps them apart are in
 [Kiosk architecture](../docs/concepts/kiosk-architecture.md).

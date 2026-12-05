@@ -14,6 +14,12 @@ from pathlib import Path
 KIOSK = Path(__file__).resolve().parents[2]
 SCRIPT = KIOSK / "scripts" / "load_site_env.py"
 
+# The field list is the one the pre-script produces flags for, so importing it here
+# keeps this test from pinning a number that has to be edited every time a setting
+# is added.
+sys.path.insert(0, str(KIOSK / "scripts"))
+import site_env  # noqa: E402
+
 
 class FakeEnv:
     """FakeEnv is the part of SCons's env these scripts use."""
@@ -86,7 +92,8 @@ class LoadSiteEnvTest(unittest.TestCase):
 
     def test_no_dot_env_still_produces_a_full_flag_set(self):
         flags = run(self.project).appended["BUILD_FLAGS"]
-        self.assertEqual(len(flags), 6)
+        # One receipt plus one per field in site_env.FIELDS.
+        self.assertEqual(len(flags), 1 + len(site_env.FIELDS))
 
 
 if __name__ == "__main__":

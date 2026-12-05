@@ -96,6 +96,37 @@ class BuildFlagsTest(unittest.TestCase):
         flags, _ = site_env.build_flags({}, {})
         self.assertEqual(flags[0], "-DKIOSK_SITE_CONFIGURED=1")
 
+    def test_units_default_to_imperial(self):
+        flags, chosen = site_env.build_flags({}, {})
+        self.assertEqual(chosen["TEMPERATURE_UNITS"], "imperial")
+        self.assertIn("-DKIOSK_TEMPERATURE_UNITS_METRIC=0", flags)
+
+    def test_metric_turns_the_flag_on(self):
+        flags, chosen = site_env.build_flags({}, {"temperature_units": "metric"})
+        self.assertEqual(chosen["TEMPERATURE_UNITS"], "metric")
+        self.assertIn("-DKIOSK_TEMPERATURE_UNITS_METRIC=1", flags)
+
+    def test_env_units_win_over_site(self):
+        flags, _ = site_env.build_flags(
+            {"TEMPERATURE_UNITS": "metric"}, {"temperature_units": "imperial"}
+        )
+        self.assertIn("-DKIOSK_TEMPERATURE_UNITS_METRIC=1", flags)
+
+    def test_units_are_case_insensitive(self):
+        flags, chosen = site_env.build_flags({"TEMPERATURE_UNITS": "Metric"}, {})
+        self.assertEqual(chosen["TEMPERATURE_UNITS"], "Metric")
+        self.assertIn("-DKIOSK_TEMPERATURE_UNITS_METRIC=1", flags)
+
+    def test_an_unknown_unit_is_refused(self):
+        # A silent fallback here would print the wrong scale on the panel, which is
+        # exactly the mistake nobody notices.
+        with self.assertRaises(ValueError):
+            site_env.build_flags({}, {"temperature_units": "kelvin"})
+
+    def test_the_summary_names_the_units(self):
+        _, chosen = site_env.build_flags({"TEMPERATURE_UNITS": "metric"}, {})
+        self.assertIn("units=metric", site_env.summarise(chosen))
+
     def test_the_summary_hides_the_password(self):
         _, chosen = site_env.build_flags(
             {}, {"wifi_ssid": "MyNet", "wifi_password": "secret"}

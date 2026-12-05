@@ -127,6 +127,11 @@ uint32_t Store::refreshStatus(Record& record, uint32_t nowMs) {
   return 1;
 }
 
+ValueKind Store::kindOf(const char* name) const {
+  const int index = indexOf(name);
+  return index < 0 ? ValueKind::none : records_[index].kind;
+}
+
 uint32_t Store::applyConfig(const Config& config, uint32_t nowMs) {
   uint32_t bumped = 0;
   uint8_t next = 0;

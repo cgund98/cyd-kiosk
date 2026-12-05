@@ -30,7 +30,26 @@ with an empty password.
 ## Choose the utilities
 
 Add an entry for each utility you want. Remove the ones you do not. A utility that
-is not in the list does not run, and its tile does not appear.
+is not in the list does not run, and its entry does not appear on the grid.
+
+`type` picks the adapter; `name` is your own key for the instance. The same type can
+appear more than once:
+
+```yaml
+utilities:
+  - type: weather
+    name: bristol
+    title: Bristol
+    options: { latitude: 51.4545, longitude: -2.5879 }
+  - type: weather
+    name: cardiff
+    title: Cardiff
+    options: { latitude: 51.4816, longitude: -3.1791 }
+```
+
+Editing this list does not need a reflash. Restart the hub and it republishes the
+list; the kiosk redraws within one message. Only a utility type the firmware has
+never been built with needs new firmware.
 
 ## Run it
 

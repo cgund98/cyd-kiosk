@@ -14,8 +14,16 @@ inline lv_color_t muted() { return lv_color_make(0x8a, 0x92, 0xa2); }
 inline lv_color_t warning() { return lv_color_make(0xff, 0xb0, 0x2e); }
 inline lv_color_t accent() { return lv_color_make(0x4c, 0xc2, 0xff); }
 
+// The 2.8" panel is the design target. It matches board_pins.h; ui/ keeps its own
+// copy so a widget file does not have to include the board layer.
+constexpr lv_coord_t kScreenWidth = 320;
+constexpr lv_coord_t kScreenHeight = 240;
+
 constexpr int kTileGap = 4;
 constexpr int kTilePadding = 6;
+
+// kTopBarHeight is the band a utility view gives to its title and back button.
+constexpr lv_coord_t kTopBarHeight = 40;
 
 }  // namespace theme
 }  // namespace ui

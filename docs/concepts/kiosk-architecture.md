@@ -1,8 +1,8 @@
 # Kiosk architecture
 
 The kiosk is C++ in `kiosk/`, built with PlatformIO for the CYD. It subscribes to
-its own topics, keeps one record per utility, draws a tile per entry in the config
-message, and publishes taps as intents. Where each file sits, which includes are
+its own topics, keeps one record per utility, draws a grid entry per entry in the
+config message with one view behind it, and publishes taps as intents. Where each file sits, which includes are
 allowed, and the fixed limits are in
 [Kiosk structure](../reference/kiosk/structure.md).
 

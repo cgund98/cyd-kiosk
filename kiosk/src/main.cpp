@@ -9,6 +9,7 @@
 #include "domain/model.h"
 #include "domain/overlay.h"
 #include "domain/store.h"
+#include "domain/units.h"
 #include "mqtt/transport.h"
 #include "storage/nvs.h"
 #include "ui/screen.h"
@@ -49,9 +50,12 @@ void setup() {
   Serial.println("cyd-kiosk boot");
 
   const bool haveSettings = storage::load(settings);
-  Serial.printf("settings: %s kiosk=%s broker=%s:%u\n", haveSettings ? "nvs+build" : "build",
-                settings.kioskId, settings.brokerHost,
-                static_cast<unsigned>(settings.brokerPort));
+  // The temperature scale is compiled in, so it is printed rather than read from
+  // settings: a build that says imperial writes imperial on the panel.
+  Serial.printf("settings: %s kiosk=%s broker=%s:%u units=%s\n",
+                haveSettings ? "nvs+build" : "build", settings.kioskId, settings.brokerHost,
+                static_cast<unsigned>(settings.brokerPort),
+                domain::unitName(domain::kDefaultUnits));
   if (!storage::siteConfigured()) {
     // The likely cause is extra_scripts being in the wrong section of platformio.ini.
     Serial.println("settings: WARNING no .env or [site] values reached the build");

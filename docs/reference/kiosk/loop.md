@@ -104,14 +104,25 @@ model and hands it over.
 `Model::build` copies the store's records into `TileView`s but not their values: a
 tile's value is a pointer into the store. It allocates nothing.
 
-`ui::Screen::apply` is where the revision comparison happens. It rebuilds the whole
-widget tree when the tile count, a tile's name, or a tile's kind changed, and
-otherwise repaints only the slots whose revision moved.
+`ui::Screen::apply` is where the revision comparison happens. It rebuilds the grid
+when the entry count, an entry's name, or an entry's kind changed, and otherwise
+repaints only the entries whose revision moved. It is also where the drawn level is
+chosen: the grid, one utility view, or the status message when there is no config.
+
+`ui::Nav` decides which level that is, and it holds no widgets. A tap on a grid icon
+or the back button changes it between ticks, and the next `apply` follows. Nothing
+in `app/` knows a view level exists.
 
 ## Where a tap is handled
 
 Not in the tick. LVGL dispatches the click from `board::display::refresh()`, which
-runs after `tick()` has returned. So `Runtime::requestIntent` runs between ticks:
+runs after `tick()` has returned.
+
+A tap on a grid icon or on a utility view's back button stops inside `ui/`: it
+changes `Nav` and the next `apply` draws the other level. Only a control inside a
+utility view reaches the application.
+
+That path is `Runtime::requestIntent`, which runs between ticks:
 
 1. Claim a slot in the intent table. A full table queues a `Not sent` overlay and
    returns without publishing.

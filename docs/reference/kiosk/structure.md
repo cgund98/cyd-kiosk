@@ -10,6 +10,7 @@ this page states where things are and what each file may include.
 kiosk/
 ├── platformio.ini
 ├── .env.example            copy to .env; gitignored, holds the Wi-Fi password
+├── assets/                 source files for generated bitmaps: weather.svg
 ├── scripts/                site_env.py and the SCons loader that reads .env
 ├── include/
 │   ├── board_pins.h        screen size, backlight, touch pins and calibration
@@ -22,7 +23,9 @@ kiosk/
 │   ├── domain/             the store, status, intents, overlays, the view model
 │   ├── app/                runtime.cpp (the tick), consumers.cpp (the three consumers)
 │   ├── ports/              clock.h, transport.h, view.h
-│   ├── ui/                 screen, tiles, overlay, theme, value formatting
+│   ├── ui/                 screen, grid, nav, utility view, overlay, theme, formatting
+│   │   ├── views/          one body per ValueKind: weather, homeassistant, basic
+│   │   └── assets/         generated alpha images: weather.h/.cpp
 │   └── storage/nvs.cpp     kiosk id, broker host
 └── test/native/            the host build: harness, fakes, and the cases
 ```
@@ -35,7 +38,7 @@ kiosk/
 | `wire/`    | Topic parsing, envelope, decoders, intent encoding, the registry   | `domain/` and `wire/`                           |
 | `app/`     | The tick, the three consumers, the intent path                     | `domain/`, `wire/`, `ports/`                    |
 | `ports/`   | Three abstract classes: `Clock`, `Transport`, `View`               | `domain/`                                       |
-| `ui/`      | LVGL widgets, layout, theme, value formatting                      | `ui/` (plus LVGL)                               |
+| `ui/`      | LVGL widgets: the grid, utility views, the overlay, theme, formatting | `ui/` (plus LVGL) and `domain/model.h`       |
 | `mqtt/`    | PubSubClient, reconnect, subscribe, ring buffer                    | `ports/`, `wire/topics.h`, `board/wifi.h`       |
 | `board/`   | Panel init, the flush callback, the touch driver, Wi-Fi station     | Arduino, TFT_eSPI, LVGL, SPI                    |
 | `storage/` | NVS reads and writes                                              | Preferences                                     |
@@ -54,6 +57,7 @@ and exits non-zero:
 | `domain/` includes no other layer and no platform header                       |
 | `wire/` does not include `domain/store.h`, `domain/model.h`, `domain/overlay.h`, `domain/intent.h` |
 | `ui/` does not include `mqtt/`, `wire/` or `app/`                              |
+| A file in `ui/views/` includes `ui/views/content.h` and nothing else from `ui/views/`; only `factory.cpp` names more than one view |
 | `mqtt/` does not include `domain/store.h`, `domain/model.h`, `domain/event.h`, `domain/value.h`, `wire/decode.h` or `wire/registry.h` |
 
 The `domain/` rule is the one that matters most: it is what lets the store, the
@@ -80,6 +84,62 @@ The kiosk draws at most `kMaxTiles` entries. A config message with more is
 truncated at eight and the rest are dropped and counted, the same as a utility this
 build has no decoder for. The hub does not cap its list to match, so nine utilities
 in the YAML means the ninth is drawn nowhere and nothing says so.
+
+## The two levels
+
+| File                | Job                                                            |
+| ------------------- | -------------------------------------------------------------- |
+| `ui/screen.cpp`     | Owns the root, picks the level, paints the overlay and the status message |
+| `ui/nav.h`          | Where the user is: the grid, or one utility. No LVGL, so it is tested on the host |
+| `ui/grid.cpp`       | The utilities view: icon and label per entry, scrolled when they overflow |
+| `ui/utility_view.cpp` | The frame around a utility: title bar, back icon button, body area |
+| `ui/views/*.cpp`    | The body for one `ValueKind`, built when the view opens           |
+| `ui/sink.h`         | The callbacks a widget uses to reach the application              |
+
+`Nav` is the only navigation state there is. Opening a view and going back never
+publish anything, so the hub cannot tell which one is showing. A config message
+that stops naming the open utility closes it: the record is gone, and the grid is a
+better answer than a blank page.
+
+The body is built on open and destroyed on close, so at most one utility's widgets
+exist at a time. The grid stays built and is hidden while a view is over it.
+
+What each of those screens shows and how a tap moves between them is
+[Kiosk UI](ui.md). The palette, sizes and widgets they are built from are
+[Kiosk styling](styling.md).
+
+## Temperature units
+
+`domain/units.h` holds the scale and the celsius conversion. The wire is always
+celsius, so the hub does not know or care which unit a panel shows; the conversion
+happens once, at the point the number becomes text.
+
+The scale is `domain::kDefaultUnits`, a compile-time constant from
+`-DKIOSK_TEMPERATURE_UNITS_METRIC`, which `[site]` and `.env` set. It is not in
+`storage::Settings`: nothing reads it back from NVS, and a constant cannot drift
+from what the panel prints. `ui/format.cpp` takes a `domain::Units` argument
+defaulted to it, so a view that shows no temperature never mentions it.
+
+## Icons
+
+Most grid icons are a glyph from LVGL's built-in symbol range: no asset, no
+conversion step, and the theme colour applies. A utility whose shape carries
+meaning gets its own artwork instead. Weather is the first, and it is Lucide's
+`cloud-sun`.
+
+The artwork lives in `assets/weather.svg` and is compiled as an 8-bit alpha image.
+The bytes are in `src/ui/assets/`, generated by `make kiosk-icons` from
+`scripts/icon_from_svg.py`. The generator implements the small part of SVG the
+icon uses: paths, arcs, round caps and joins, one stroke width, no fills. It
+rasterizes by stamping a round brush along the flattened path, which is what a
+round cap and join are.
+
+Colour is not baked in. The image is drawn with LVGL's image recolor set from the
+theme, so a palette change does not mean regenerating anything.
+
+`make kiosk-test` regenerates the icon into a temporary directory and compares it
+with the committed array, so an edited SVG that was never converted fails the
+build rather than drifting.
 
 ## The loop
 
@@ -114,10 +174,10 @@ Its sections split by what changes:
 | Section       | Holds                                                          |
 | ------------- | -------------------------------------------------------------- |
 | `[platformio]`| `default_envs`, and `extra_configs` for an optional local override |
-| `[site]`      | The committed defaults for the per-install values, and the fallback for `.env` |
+| `[site]`      | The committed defaults for the per-install values, and the fallback for `.env`: kiosk id, broker, Wi-Fi, and temperature units |
 | `[env]`       | Platform, framework, and the library versions                   |
 | `[device]`    | Every panel, LVGL and include flag. Shared by every environment |
-| `[env:cyd28]` | The board, the panel driver, `${device.build_flags}`, and the three `[site]` values as `-D` |
+| `[env:cyd28]` | The board and the panel driver, on top of `${device.build_flags}` |
 | `[env:cyd28_st7789]` | The same for the two-port CYD revision, whose panel is an ST7789 |
 | `[env:cyd28_selftest]` | `cyd28` plus `KIOSK_PANEL_SELFTEST`, which draws colour bands before LVGL starts |
 
@@ -125,9 +185,10 @@ Its sections split by what changes:
 `${device.build_flags}` instead of copying them. `build_flags` replaces rather than
 appends when reassigned, which is why each environment names it explicitly.
 
-`extra_scripts = pre:scripts/load_site_env.py` under `[env]` supplies six more flags
-at build time. It reads `kiosk/.env` (gitignored) and falls back to `[site]`, then appends
-`-DKIOSK_DEFAULT_*` and `-DKIOSK_WIFI_*`, plus `-DKIOSK_SITE_CONFIGURED=1`, to
+`extra_scripts = pre:scripts/load_site_env.py` under `[env]` supplies one flag per
+`[site]` key at build time. It reads `kiosk/.env` (gitignored) and falls back to
+`[site]`, then appends `-DKIOSK_DEFAULT_*`, `-DKIOSK_WIFI_*` and
+`-DKIOSK_TEMPERATURE_UNITS_METRIC`, plus `-DKIOSK_SITE_CONFIGURED=1`, to
 `BUILD_FLAGS`. It has to be in `[env]`: under `[platformio]` PlatformIO ignores it
 with a warning and the build quietly uses the fallbacks. That is why no `-DKIOSK_*`
 line appears in any environment: doing it in Python keeps a Wi-Fi password out of
@@ -140,6 +201,23 @@ the file's contents.
 | ----------------------- | --------------------------------------------------------- |
 | `scripts/site_env.py`   | Parses `.env`, merges `[site]`, formats the `-D` flags. Plain Python, so `make kiosk-test` covers it |
 | `scripts/load_site_env.py` | The SCons pre-script that calls it and appends to `BUILD_FLAGS` |
+| `scripts/icon_from_svg.py` | Rasterizes a stroke-only SVG into an LVGL alpha image. `make kiosk-icons` runs it |
+
+## Looking a utility up
+
+`wire/registry.cpp` is the one table joining a type name, a `ValueKind` and a
+decoder, and there are two ways into it:
+
+| Function            | Keyed by        | Used by                                        |
+| ------------------- | --------------- | ---------------------------------------------- |
+| `wire::find`        | The adapter type | Config decoding, and a state that arrives before config |
+| `wire::forKind`     | The `ValueKind`  | A state under an instance name: every message after config |
+
+The second one exists because a name is not a type. `name: seattleweather` is a
+weather utility, and only config says so: `store.kindOf(name)` answers from the
+record config built. Looking a state's decoder up by its topic segment would find
+nothing, and the entry would sit at `Waiting for a reading` with the value arriving
+and being ignored.
 
 The pre-script gets no `__file__`, because PlatformIO runs extra scripts through
 `exec` with its own globals, so it locates itself through `$PROJECT_DIR`.
@@ -157,7 +235,8 @@ Four edits, in this order:
 | ---- | ----------------------------------------------------- |
 | 1    | `domain/value.h`: a member in the union and a `ValueKind` |
 | 2    | `wire/decode.cpp`: a decoder, declared in `wire/decode.h` |
-| 3    | `ui/`: what the value looks like in a tile              |
+| 3    | `ui/views/`: a file for the type, and a row in `factory.cpp` |
+| 3a   | `ui/icons.h`: the grid icon, a glyph or an image           |
 | 4    | `wire/registry.cpp`: one row joining name, kind and decoder |
 
 The registry is the only table. `wire/decode.cpp` is where `decodeConfig` looks a
@@ -181,7 +260,8 @@ breaks one fails the other, which is the point of keeping them in one directory.
 `test/native/` holds `harness.h` (a small runner: `TEST`, `EXPECT_TRUE`,
 `EXPECT_EQ`, `EXPECT_STREQ`), `fakes.h` (a fake clock, transport and view, plus the
 fixture reader), and one file per layer under test: `wire_test.cpp`,
-`domain_test.cpp` and `runtime_test.cpp`.
+`domain_test.cpp`, `runtime_test.cpp` and `nav_test.cpp`. The last one covers
+`ui/nav.h`, which is the only file under `ui/` with no LVGL in it.
 
 ## What the device build adds
 

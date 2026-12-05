@@ -34,6 +34,8 @@ hub-integration:
 
 # The kiosk's portable layer (domain, wire, app, ports) builds on a host. The
 # device layers (board, mqtt, ui, storage) need the PlatformIO toolchain.
+# ui/nav.h is the one exception: it holds the navigation state and no widgets, so a
+# header is all it is and nav_test.cpp covers it in the same host build.
 KIOSK_PORTABLE := $(wildcard kiosk/src/domain/*.cpp kiosk/src/wire/*.cpp \
 	kiosk/src/app/*.cpp kiosk/src/ports/*.cpp)
 KIOSK_TESTS := $(wildcard kiosk/test/native/*.cpp)
@@ -47,6 +49,13 @@ kiosk-test:
 	@$(KIOSK_BUILD)/tests
 	@python3 kiosk/test/native/test_site_env.py
 	@python3 kiosk/test/native/test_load_site_env.py
+	@python3 kiosk/test/native/test_icon_from_svg.py
+
+# Regenerates src/ui/assets/ from assets/. Run it after editing an SVG; the host
+# tests fail if the committed array is stale.
+.PHONY: kiosk-icons
+kiosk-icons:
+	@python3 kiosk/scripts/icon_from_svg.py
 
 .PHONY: kiosk-lint
 kiosk-lint:

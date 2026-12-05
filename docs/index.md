@@ -24,7 +24,7 @@ answers one question: how do I do this specific thing?
   differ between installs.
 - [Configure the hub](how-to/configure-the-hub.md) — point the hub at your broker
   and choose the utilities that run.
-- [Show the weather](how-to/show-the-weather.md) — add the weather tile.
+- [Show the weather](how-to/show-the-weather.md) — add the weather utility.
 - [Build and flash the kiosk](how-to/build-and-flash.md) — from a fresh
   checkout to a lit screen, and the four faults to check first.
 
@@ -42,6 +42,10 @@ pins, file paths. No teaching, no opinions.
   rules, the fixed limits, and where a change goes.
 - [Kiosk loop](reference/kiosk/loop.md) — the tick's steps, the counters, and
   where a tap is handled.
+- [Kiosk UI](reference/kiosk/ui.md) — the screens, how one leads to another, and
+  what each tap does.
+- [Kiosk styling](reference/kiosk/styling.md) — the palette, sizes, spacing, and
+  the widgets available.
 
 ## Concepts
 
@@ -55,7 +59,7 @@ does: design decisions, trade-offs, and how the parts fit.
   utility and keeps a failed value.
 - [Kiosk architecture](concepts/kiosk-architecture.md) — why one loop, why
   revisions, and why status is derived.
-- [Tiles](concepts/tiles.md) — what exists versus what a tile shows.
+- [Tiles](concepts/tiles.md) — what exists versus what a tile shows, and the grid behind them.
 
 ## How these docs are organized
 

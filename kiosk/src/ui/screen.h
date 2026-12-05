@@ -4,19 +4,20 @@
 
 #include "domain/model.h"
 #include "ports/view.h"
+#include "ui/grid.h"
+#include "ui/nav.h"
+#include "ui/sink.h"
+#include "ui/utility_view.h"
 
 namespace ui {
 
-// ScreenSink is how taps leave the screen. The view never sees the transport: it
-// calls these and the application decides what to publish or close.
-struct ScreenSink {
-  void* context;
-  void (*intent)(void* context, const char* utility, const char* target, const char* verb);
-  void (*closeOverlay)(void* context);
-};
-
-// Screen owns the widget tree. Rendering (the panel, the draw buffers, the flush)
-// belongs to board/display; this file only knows widgets.
+// Screen is the whole interface: a utilities grid at the root, one utility view
+// above it, an overlay over either, and a status message instead of the grid while
+// there is no config.
+//
+// Which of the two levels shows is the only state it keeps for itself, and ui/nav.h
+// holds it. Nothing here publishes: a tap either opens a view, closes one, or goes
+// out as an intent through the sink.
 class Screen : public ports::View {
  public:
   Screen();
@@ -30,51 +31,36 @@ class Screen : public ports::View {
   void apply(const domain::ViewModel& model) override;
 
  private:
-  struct Slot {
-    Screen* owner;
-    bool used;
-    char name[domain::kNameSize];
-    domain::ValueKind kind;
-    uint32_t revision;
-    char target[domain::kTargetSize];
-    lv_obj_t* container;
-    lv_obj_t* title;
-    lv_obj_t* value;
-    lv_obj_t* warning;
-    lv_obj_t* busy;
-  };
-
-  void rebuild(const domain::ViewModel& model);
-  void paintTile(Slot& slot, const domain::TileView& tile);
-  void paintOverlay(const domain::ViewModel& model);
-
-  // paintStatus replaces the tiles with one message while there are none. A
+  // paintStatus replaces both levels with one message while there is no config. A
   // kiosk with no config and a kiosk whose broker is unreachable both draw
   // nothing, and they need different answers from whoever is looking at it.
   void paintStatus(const domain::ViewModel& model);
-  void clearStatus();
+  void paintOverlay(const domain::ViewModel& model);
 
-  static void onTileClicked(lv_event_t* event);
   static void onOverlayCloseClicked(lv_event_t* event);
+  static void onOpenRequested(void* context, const char* utility);
+  static void onBackRequested(void* context);
 
   ScreenSink sink_;
+  Nav nav_;
+
   lv_obj_t* root_;
 
-  // The status view, created the first time a frame has no tiles and destroyed
-  // as soon as config arrives.
   lv_obj_t* status_;
   lv_obj_t* statusTitle_;
   lv_obj_t* statusBody_;
   char statusTitleText_[32];
   char statusBodyText_[domain::kMessageSize];
 
-  Slot slots_[domain::kMaxTiles];
-  uint8_t slotCount_;
+  Grid grid_;
+  UtilityView utility_;
 
   lv_obj_t* overlay_;
   lv_obj_t* overlayTitle_;
   lv_obj_t* overlayBody_;
   lv_obj_t* overlayClose_;
+  char overlayTitleText_[domain::kTitleSize];
+  char overlayBodyText_[domain::kMessageSize];
 };
 
 }  // namespace ui

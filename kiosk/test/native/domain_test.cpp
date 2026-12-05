@@ -3,6 +3,7 @@
 #include "domain/overlay.h"
 #include "domain/store.h"
 #include "domain/text.h"
+#include "domain/units.h"
 #include "harness.h"
 
 using domain::Config;
@@ -314,4 +315,36 @@ TEST(overlays_only_the_retryable_failure_closes_by_itself) {
   EXPECT_TRUE(overlays.front(front));
   EXPECT_STREQ("Not accepted", front.title);
   EXPECT_EQ(1, static_cast<int>(overlays.count()));
+}
+
+// The wire is celsius whatever the panel shows, so the conversion is the only place
+// the two scales meet. These are the fixed points the arithmetic has to hit.
+TEST(units_imperial_converts_from_celsius) {
+  EXPECT_TRUE(domain::toDisplayTemperature(0.0f, domain::Units::imperial) == 32.0f);
+  EXPECT_TRUE(domain::toDisplayTemperature(100.0f, domain::Units::imperial) == 212.0f);
+  EXPECT_TRUE(domain::toDisplayTemperature(-40.0f, domain::Units::imperial) == -40.0f);
+}
+
+TEST(units_metric_passes_the_reading_through) {
+  EXPECT_TRUE(domain::toDisplayTemperature(12.4f, domain::Units::metric) == 12.4f);
+  EXPECT_TRUE(domain::toDisplayTemperature(-3.5f, domain::Units::metric) == -3.5f);
+}
+
+TEST(units_a_reading_converts_to_what_a_panel_shows) {
+  // 12.4 C is 54.32 F, which the formatter prints as "54.3 F".
+  const float f = domain::toDisplayTemperature(12.4f, domain::Units::imperial);
+  EXPECT_TRUE(f > 54.31f && f < 54.33f);
+}
+
+TEST(units_each_scale_has_its_own_suffix_and_name) {
+  EXPECT_STREQ("F", domain::unitSuffix(domain::Units::imperial));
+  EXPECT_STREQ("C", domain::unitSuffix(domain::Units::metric));
+  EXPECT_STREQ("imperial", domain::unitName(domain::Units::imperial));
+  EXPECT_STREQ("metric", domain::unitName(domain::Units::metric));
+}
+
+// The build default is imperial unless the flag says otherwise, which is what
+// [site] temperature_units ships as.
+TEST(units_the_build_default_is_imperial) {
+  EXPECT_TRUE(domain::kDefaultUnits == domain::Units::imperial);
 }
