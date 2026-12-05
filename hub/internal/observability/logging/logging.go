@@ -6,6 +6,7 @@ import (
 	"strings"
 )
 
+// The values LOG_LEVEL and LOG_FORMAT accept.
 const (
 	LogLevelDebug = "DEBUG"
 	LogLevelWarn  = "WARN"
@@ -42,4 +43,5 @@ func getHandler() slog.Handler {
 	return jsonHandler
 }
 
+// Logger is the process logger, configured from LOG_LEVEL and LOG_FORMAT at init.
 var Logger *slog.Logger = slog.New(getHandler())

@@ -10,7 +10,7 @@ payload depends on the type.
   "specversion": "1.0",
   "id": "m-1",
   "source": "/hub",
-  "type": "com.github.cgund98.cyd-desk.v1.state.weather",
+  "type": "cyd-desk.v1.state.weather",
   "time": "2026-12-04T12:00:00Z",
   "datacontenttype": "application/json",
   "correlationid": "t-1",
@@ -37,15 +37,15 @@ carries whatever identifies it, and the shape is stated here.
 
 ## Types
 
-Every type starts with `com.github.cgund98.cyd-desk.v1`. The prefix is a constant
+Every type starts with `cyd-desk.v1`. The prefix is a constant
 in the code, not a setting.
 
 ```text
-com.github.cgund98.cyd-desk.v1.state.<utility>
-com.github.cgund98.cyd-desk.v1.intent.<utility>
-com.github.cgund98.cyd-desk.v1.error.refused
-com.github.cgund98.cyd-desk.v1.error.failed
-com.github.cgund98.cyd-desk.v1.config
+cyd-desk.v1.state.<utility>
+cyd-desk.v1.intent.<utility>
+cyd-desk.v1.error.refused
+cyd-desk.v1.error.failed
+cyd-desk.v1.config
 ```
 
 A message whose type is not one of these is dropped.

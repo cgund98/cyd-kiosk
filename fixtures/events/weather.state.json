@@ -2,7 +2,7 @@
   "specversion": "1.0",
   "id": "m-1",
   "source": "/hub",
-  "type": "com.github.cgund98.cyd-desk.v1.state.weather",
+  "type": "cyd-desk.v1.state.weather",
   "time": "2026-12-04T12:00:00Z",
   "datacontenttype": "application/json",
   "age": 0,

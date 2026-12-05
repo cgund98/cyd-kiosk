@@ -39,7 +39,7 @@ func TestNewSetsStandardAttributes(t *testing.T) {
 	if !env.Time.Equal(time.Date(2026, 12, 4, 12, 0, 0, 0, time.UTC)) {
 		t.Errorf("time = %v", env.Time)
 	}
-	if env.Type != "com.github.cgund98.cyd-desk.v1.config" {
+	if env.Type != "cyd-desk.v1.config" {
 		t.Errorf("type = %q", env.Type)
 	}
 }
@@ -105,15 +105,15 @@ func TestParseType(t *testing.T) {
 		utility  string
 		wantGood bool
 	}{
-		{"com.github.cgund98.cyd-desk.v1.state.weather", event.KindState, "weather", true},
+		{"cyd-desk.v1.state.weather", event.KindState, "weather", true},
 		{event.IntentType("homeassistant"), event.KindIntent, "homeassistant", true},
 		{event.RefusedType(), event.KindRefused, "", true},
 		{event.FailedType(), event.KindFailed, "", true},
 		{event.ConfigType(), event.KindConfig, "", true},
-		{"com.github.cgund98.cyd-desk.v1.state.BadName", event.KindUnknown, "", false},
+		{"cyd-desk.v1.state.BadName", event.KindUnknown, "", false},
 		{"org.example.cyd-desk.v1.state.weather", event.KindUnknown, "", false},
-		{"com.github.cgund98.cyd-desk.v2.state.weather", event.KindUnknown, "", false},
-		{"com.github.cgund98.cyd-desk.v1.toast", event.KindUnknown, "", false},
+		{"cyd-desk.v2.state.weather", event.KindUnknown, "", false},
+		{"cyd-desk.v1.toast", event.KindUnknown, "", false},
 		{"", event.KindUnknown, "", false},
 	}
 

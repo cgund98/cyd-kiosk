@@ -2,7 +2,7 @@
   "specversion": "1.0",
   "id": "m-5",
   "source": "/hub",
-  "type": "com.github.cgund98.cyd-desk.v1.error.failed",
+  "type": "cyd-desk.v1.error.failed",
   "time": "2026-12-04T12:00:00Z",
   "datacontenttype": "application/json",
   "data": {

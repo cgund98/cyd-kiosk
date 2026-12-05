@@ -45,7 +45,7 @@ func TestWMOTable(t *testing.T) {
 		body := response(code)
 
 		w := newWithServer(t, func(rw http.ResponseWriter, _ *http.Request) {
-			rw.Write([]byte(body))
+			_, _ = rw.Write([]byte(body))
 		})
 
 		value, err := w.Refresh(t.Context())
@@ -63,7 +63,7 @@ func TestWMOTable(t *testing.T) {
 // An undocumented code must not break the tile.
 func TestUnknownCodeFallsBackToCloudy(t *testing.T) {
 	w := newWithServer(t, func(rw http.ResponseWriter, _ *http.Request) {
-		rw.Write([]byte(response(123)))
+		_, _ = rw.Write([]byte(response(123)))
 	})
 
 	value, err := w.Refresh(t.Context())

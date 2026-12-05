@@ -4,6 +4,7 @@
 package factory
 
 import (
+	"errors"
 	"fmt"
 	"net/url"
 	"regexp"
@@ -56,7 +57,7 @@ func (c Config) validate() error {
 	}
 
 	if len(c.Kiosks) == 0 {
-		return fmt.Errorf("kiosks: at least one kiosk id is required")
+		return errors.New("kiosks: at least one kiosk id is required")
 	}
 
 	seen := make(map[string]bool, len(c.Kiosks))
@@ -75,7 +76,7 @@ func (c Config) validate() error {
 
 func (b Broker) validate() error {
 	if strings.TrimSpace(b.URL) == "" {
-		return fmt.Errorf("broker.url: required")
+		return errors.New("broker.url: required")
 	}
 
 	parsed, err := url.Parse(b.URL)
@@ -87,7 +88,7 @@ func (b Broker) validate() error {
 	}
 
 	if (b.Username == "") != (b.Password == "") {
-		return fmt.Errorf("broker: username and password must be set together")
+		return errors.New("broker: username and password must be set together")
 	}
 
 	return nil

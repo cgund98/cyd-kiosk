@@ -5,16 +5,19 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/cgund98/cyd-kiosk/hub/internal/domain/event"
 	"github.com/cgund98/cyd-kiosk/hub/internal/domain/utility"
 )
 
 // The two error kinds are separate structs, so they cannot be confused on the wire.
+// The payload and the type builder must agree, or a publish carries a type the
+// inbound parser will not accept.
 func TestErrorPayloadTypes(t *testing.T) {
-	if got := (utility.FailedPayload{}).DetailType(); got != "com.github.cgund98.cyd-desk.v1.error.failed" {
-		t.Errorf("failed type = %q", got)
+	if got, want := (utility.FailedPayload{}).DetailType(), event.FailedType(); got != want {
+		t.Errorf("failed type = %q, want %q", got, want)
 	}
-	if got := (utility.RefusedPayload{}).DetailType(); got != "com.github.cgund98.cyd-desk.v1.error.refused" {
-		t.Errorf("refused type = %q", got)
+	if got, want := (utility.RefusedPayload{}).DetailType(), event.RefusedType(); got != want {
+		t.Errorf("refused type = %q, want %q", got, want)
 	}
 }
 

@@ -1,6 +1,7 @@
 package factory
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"sort"
@@ -142,11 +143,11 @@ func resolve(entry Entry, defaults utility.Settings) (utility.Settings, error) {
 
 	switch {
 	case s.Interval <= 0:
-		return utility.Settings{}, fmt.Errorf("interval: must be greater than zero")
+		return utility.Settings{}, errors.New("interval: must be greater than zero")
 	case s.Poll < 0:
-		return utility.Settings{}, fmt.Errorf("poll: must not be negative")
+		return utility.Settings{}, errors.New("poll: must not be negative")
 	case s.Staleness < 0:
-		return utility.Settings{}, fmt.Errorf("staleness: must not be negative")
+		return utility.Settings{}, errors.New("staleness: must not be negative")
 	}
 
 	return s, nil

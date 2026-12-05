@@ -98,7 +98,7 @@ func TestRequestCarriesTheRightQuery(t *testing.T) {
 
 	w := newWithServer(t, func(rw http.ResponseWriter, r *http.Request) {
 		got = r.URL.RawQuery
-		rw.Write(fixture(t, "clear-day.json"))
+		_, _ = rw.Write(fixture(t, "clear-day.json"))
 	})
 
 	if _, err := w.Refresh(context.Background()); err != nil {
@@ -149,7 +149,7 @@ func TestDecodesCapturedResponses(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.fixture, func(t *testing.T) {
 			w := newWithServer(t, func(rw http.ResponseWriter, _ *http.Request) {
-				rw.Write(fixture(t, tc.fixture))
+				_, _ = rw.Write(fixture(t, tc.fixture))
 			})
 
 			value, err := w.Refresh(context.Background())
@@ -202,7 +202,7 @@ func TestFailureMapping(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			w := newWithServer(t, func(rw http.ResponseWriter, _ *http.Request) {
 				rw.WriteHeader(tc.status)
-				rw.Write([]byte(tc.body))
+				_, _ = rw.Write([]byte(tc.body))
 			})
 
 			_, err := w.Refresh(context.Background())

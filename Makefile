@@ -18,6 +18,11 @@ hub-build:
 hub-test:
 	@cd hub && go test -race ./...
 
+.PHONY: hub-lint
+hub-lint:
+	@cd hub && go fmt ./...
+	@cd hub && golangci-lint run
+
 .PHONY: hub-run
 hub-run:
 	@cd hub && dotenvx run --env-file=.env -- go run ./cmd/hub

@@ -2,7 +2,7 @@
   "specversion": "1.0",
   "id": "m-4",
   "source": "/hub",
-  "type": "com.github.cgund98.cyd-desk.v1.error.refused",
+  "type": "cyd-desk.v1.error.refused",
   "time": "2026-12-04T12:00:00Z",
   "datacontenttype": "application/json",
   "correlationid": "t-1",

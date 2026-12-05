@@ -1,6 +1,7 @@
 package weather
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -37,10 +38,10 @@ func FromOptions(options []byte, client *http.Client) (*Weather, error) {
 // New validates the options and returns the utility.
 func New(opts Options, client *http.Client) (*Weather, error) {
 	if opts.Latitude == nil {
-		return nil, fmt.Errorf("options: latitude is required")
+		return nil, errors.New("options: latitude is required")
 	}
 	if opts.Longitude == nil {
-		return nil, fmt.Errorf("options: longitude is required")
+		return nil, errors.New("options: longitude is required")
 	}
 	if *opts.Latitude < -90 || *opts.Latitude > 90 {
 		return nil, fmt.Errorf("options: latitude %v is outside -90 to 90", *opts.Latitude)

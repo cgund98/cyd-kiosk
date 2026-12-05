@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/joho/godotenv"
@@ -26,7 +27,7 @@ func LoadConfig() (*Config, error) {
 	}
 
 	if cfg.ConfigFile == "" {
-		return nil, fmt.Errorf("CONFIG_FILE is empty")
+		return nil, errors.New("CONFIG_FILE is empty")
 	}
 
 	return &cfg, nil

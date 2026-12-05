@@ -1,0 +1,56 @@
+# golangci-lint configuration for the hub.
+#
+#   golangci-lint run
+#
+# The default set plus a few that catch what `go vet` misses. Deliberately no
+# style-only linters: a lint failure should mean something a reviewer would ask
+# for.
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: standard
+  enable:
+    - bodyclose      # an unclosed response body leaks a connection
+    - errorlint      # errors.Is and errors.As instead of == and type asserts
+    - exhaustive     # a switch over Kind must handle every case
+    - gocritic
+    - misspell
+    - nilerr         # returning nil after checking err != nil
+    - noctx          # requests without a context
+    - perfsprint
+    - revive
+    - unconvert
+    - unparam
+    - wastedassign
+  settings:
+    exhaustive:
+      # A Kind switch may use a default branch, which is how the parsers reject
+      # unknown values.
+      default-signifies-exhaustive: true
+    revive:
+      rules:
+        - name: exported
+          arguments:
+            - disableStutteringCheck
+  exclusions:
+    rules:
+      # Tests are allowed to be a little looser, and their helpers are not public
+      # API.
+      - path: _test\.go
+        linters:
+          - errcheck
+          - noctx
+          - unparam
+          - revive
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/cgund98/cyd-kiosk

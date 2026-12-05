@@ -5,6 +5,7 @@ import "strings"
 // Kind is what an event is for.
 type Kind int
 
+// The kinds an event type can have.
 const (
 	KindUnknown Kind = iota
 	KindState
