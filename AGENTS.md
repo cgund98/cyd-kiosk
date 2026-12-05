@@ -19,9 +19,10 @@ you must update in the same change.
 
 | You are about to change   | Read                                              | Update in the same change                    |
 | ------------------------- | ------------------------------------------------- | -------------------------------------------- |
-| A configuration option    | TODO: config source                               | [Configuration](docs/reference/configuration.md) |
-| A screen or utility       | TODO: UI source                                   | [Scope](docs/concepts/scope.md) and a how-to guide |
-| Startup wiring, a module  | TODO: entry point                                 | [Architecture](docs/concepts/architecture.md) |
+| A configuration option    | `hub/internal/factory/config.go` and `hub/internal/config/config.go` | [Configuration](docs/reference/configuration.md) |
+| An event type or payload  | `hub/internal/domain/event/`                      | [Events](docs/reference/events.md) and `fixtures/events/` |
+| A screen or utility       | `hub/internal/adapters/<utility>/`                | [Scope](docs/concepts/scope.md), [Tiles](docs/concepts/tiles.md), and a how-to guide |
+| Startup wiring, a module  | `hub/cmd/hub/main.go`                             | [Architecture](docs/concepts/architecture.md) |
 
 ## Proposals
 
@@ -88,6 +89,9 @@ thing, cut the padding, and prefer `is` and `has` over rephrased substitutes.
 | Build the docs   | `make docs`          |
 | Serve the docs   | `make docs-serve`    |
 | Check doc links  | `make docs-check`    |
+| Build the hub    | `make hub-build`      |
+| Test the hub     | `make hub-test`       |
+| Run the hub      | `make hub-run`        |
 
 CI runs `make docs-check` and `make docs` on any change under `docs/`, in
 [.github/workflows/docs.yml](.github/workflows/docs.yml).

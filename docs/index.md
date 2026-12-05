@@ -22,6 +22,9 @@ answers one question: how do I do this specific thing?
 
 - [Configure the device](how-to/configure-the-device.md) — set the options that
   differ between installs.
+- [Configure the hub](how-to/configure-the-hub.md) — point the hub at your broker
+  and choose the utilities that run.
+- [Show the weather](how-to/show-the-weather.md) — add the weather tile.
 
 ## Reference
 
@@ -29,6 +32,8 @@ Information-oriented. Reference pages state facts: keys, defaults, routes,
 pins, file paths. No teaching, no opinions.
 
 - [Configuration](reference/configuration.md) — every setting and its default.
+- [Events](reference/events.md) — the message envelope, types, topics, and
+  payloads.
 
 ## Concepts
 
@@ -37,6 +42,7 @@ does: design decisions, trade-offs, and how the parts fit.
 
 - [Scope](concepts/scope.md) — what the kiosk is for and what it leaves out.
 - [Architecture](concepts/architecture.md) — the pieces and how they talk.
+- [Tiles](concepts/tiles.md) — what exists versus what a tile shows.
 
 ## How these docs are organized
 

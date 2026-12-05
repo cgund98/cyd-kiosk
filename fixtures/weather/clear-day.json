@@ -1,0 +1,33 @@
+{
+  "latitude": 51.44617,
+  "longitude": -2.5865326,
+  "generationtime_ms": 0.18,
+  "utc_offset_seconds": 0,
+  "timezone": "Europe/London",
+  "timezone_abbreviation": "GMT",
+  "elevation": 11.0,
+  "current_units": {
+    "time": "iso8601",
+    "interval": "seconds",
+    "temperature_2m": "°C",
+    "weather_code": "wmo code",
+    "is_day": ""
+  },
+  "current": {
+    "time": "2026-06-04T12:00",
+    "interval": 900,
+    "temperature_2m": 18.4,
+    "weather_code": 0,
+    "is_day": 1
+  },
+  "daily_units": {
+    "time": "iso8601",
+    "temperature_2m_max": "°C",
+    "temperature_2m_min": "°C"
+  },
+  "daily": {
+    "time": ["2026-06-04"],
+    "temperature_2m_max": [21.25],
+    "temperature_2m_min": [11.4]
+  }
+}

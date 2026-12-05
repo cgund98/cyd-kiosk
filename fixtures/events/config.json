@@ -1,0 +1,14 @@
+{
+  "specversion": "1.0",
+  "id": "m-2",
+  "source": "/hub",
+  "type": "com.github.cgund98.cyd-desk.v1.config",
+  "time": "2026-12-04T12:00:00Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "utilities": [
+      { "name": "weather", "title": "Bristol", "staleness_ms": 1800000 },
+      { "name": "homeassistant", "title": "Home", "staleness_ms": 600000 }
+    ]
+  }
+}

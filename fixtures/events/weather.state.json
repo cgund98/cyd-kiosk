@@ -1,0 +1,16 @@
+{
+  "specversion": "1.0",
+  "id": "m-1",
+  "source": "/hub",
+  "type": "com.github.cgund98.cyd-desk.v1.state.weather",
+  "time": "2026-12-04T12:00:00Z",
+  "datacontenttype": "application/json",
+  "age": 0,
+  "data": {
+    "temperature_c": 12.4,
+    "high_c": 15.1,
+    "low_c": 8.2,
+    "condition": "rain",
+    "is_day": true
+  }
+}

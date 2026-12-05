@@ -14,8 +14,11 @@ phone to check:
 - Home Assistant controls, so lights and scenes are one tap away.
 - Other utilities you add, as long as they fit the display and the intent.
 
-The set is meant to be chosen per install, not fixed. TODO: describe how a user
-picks which utilities appear and how a new one is added.
+The set is chosen per install, not fixed. Which utilities run is a list in the
+hub's YAML file, and the hub publishes that list so the kiosk knows which tiles to
+draw. Adding a utility is a hub change, not a reflash.
+
+Weather is the first one, and it is read-only: a tile with no controls.
 
 ## What it leaves out
 

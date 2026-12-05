@@ -1,0 +1,27 @@
+# Copy to config.yaml and edit. config.yaml is gitignored because it holds the
+# broker password, even when that password is a ${VAR} reference.
+broker:
+  url: tcp://192.168.1.10:1883
+  username: hub
+  password: ${MQTT_PASSWORD}
+  # Optional. Defaults to cyd-hub- plus eight random characters.
+  client_id: cyd-hub
+
+# Every kiosk the hub publishes to. An id is also what the device uses in its own
+# firmware config, and nothing discovers it.
+kiosks:
+  - kitchen
+
+# Only these utilities run. Remove an entry to turn it off.
+utilities:
+  - type: weather
+    name: weather
+    # The label the tile draws. Defaults to the name.
+    title: Bristol
+    # Optional. These are the defaults for weather.
+    interval: 30s
+    poll: 10m
+    staleness: 30m
+    options:
+      latitude: 51.4545
+      longitude: -2.5879

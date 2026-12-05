@@ -1,0 +1,13 @@
+{
+  "specversion": "1.0",
+  "id": "m-3",
+  "source": "/kiosk/kitchen",
+  "type": "com.github.cgund98.cyd-desk.v1.intent.homeassistant",
+  "time": "2026-12-04T12:00:00Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "id": "t-1",
+    "target": "light.kitchen",
+    "verb": "toggle"
+  }
+}

@@ -1,0 +1,25 @@
+# A local broker for development and for the MQTT integration test.
+#
+#   docker compose up -d mosquitto
+#   MQTT_TEST_URL=tcp://localhost:1883 make hub-integration
+#
+# Anonymous access, no TLS. Fine on a laptop, not for anything exposed.
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: cyd-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./resources/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -h localhost -t '$SYS/broker/uptime' -C 1 -W 3 >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  mosquitto-data:
