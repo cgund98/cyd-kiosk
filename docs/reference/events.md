@@ -84,6 +84,10 @@ Sent on start, before the first heartbeat, and again every five minutes.
 Array order is draw order. A utility not in the array is not drawn, even if a
 retained state message exists for it.
 
+A kiosk draws at most eight tiles, and one that has no decoder for an entry skips
+it. Entries past the limit are dropped on the device, so keep the list short enough
+for the smallest kiosk that subscribes.
+
 ## Weather payload
 
 ```json
@@ -112,14 +116,35 @@ enum, and an unknown code becomes `cloudy`.
 ## Error payload
 
 ```json
-{ "code": "upstream_unavailable", "message": "Open-Meteo returned 503", "retryable": true }
+{
+  "code": "upstream_unavailable",
+  "message": "Open-Meteo returned 503",
+  "retryable": true,
+  "utility": "weather"
+}
 ```
 
 `type` says which kind of error this is: `error.refused` for an intent the hub
 would not accept, `error.failed` for one it accepted and could not carry out.
 `retryable` appears only on `error.failed`. Absent means false.
 
+`utility` names the tile the error belongs to. The kiosk marks that one tile
+`failed` and leaves the others alone, which is what keeps one broken service from
+disfiguring the screen. Both error types carry it where the hub knows it:
+
+| Case                            | `utility`                                        |
+| ------------------------------- | ------------------------------------------------ |
+| A refresh that failed           | The utility that could not be refreshed.          |
+| An intent the hub carried out and could not finish | The utility the intent addressed.  |
+| An intent the hub refused       | The utility the intent named, when its type parsed. |
+| An envelope the hub could not read | Absent. Nothing named a utility.               |
+
+Absent means the kiosk cannot attribute the error, so it reports it once without
+marking any tile. Staleness still marks a tile on its own, so a broken service
+shows up either way.
+
 ## Fixtures
 
 [`fixtures/events/`](../../fixtures/events/) holds one example per message type.
-The hub tests parse them, and the kiosk tests will parse the same files.
+The hub tests parse them, and the kiosk tests parse the same files, so a payload
+change that breaks one side fails both.

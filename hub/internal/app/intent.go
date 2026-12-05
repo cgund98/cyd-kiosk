@@ -40,31 +40,32 @@ func (h *Hub) dispatch(ctx context.Context, message domain.Message) {
 
 	var env event.Envelope
 	if err := json.Unmarshal(message.Payload, &env); err != nil {
-		h.refuse(ctx, kioskID, "", "bad_envelope", "message is not a CloudEvent")
+		h.refuse(ctx, kioskID, "", "", "bad_envelope", "message is not a CloudEvent")
 		return
 	}
 
 	if env.SpecVersion != event.SpecVersion {
-		h.refuse(ctx, kioskID, env.ID, "bad_envelope",
+		h.refuse(ctx, kioskID, env.ID, "", "bad_envelope",
 			fmt.Sprintf("specversion %q is not %q", env.SpecVersion, event.SpecVersion))
 		return
 	}
 
 	kind, name, ok := event.ParseType(env.Type)
 	if !ok || kind != event.KindIntent {
-		h.refuse(ctx, kioskID, env.ID, "bad_type", fmt.Sprintf("type %q is not an intent", env.Type))
+		h.refuse(ctx, kioskID, env.ID, "", "bad_type", fmt.Sprintf("type %q is not an intent", env.Type))
 		return
 	}
 
 	registered, ok := h.byName[name]
 	if !ok {
-		h.refuse(ctx, kioskID, env.ID, "unknown_utility", fmt.Sprintf("utility %q is not configured", name))
+		h.refuse(ctx, kioskID, env.ID, name, "unknown_utility",
+			fmt.Sprintf("utility %q is not configured", name))
 		return
 	}
 
 	var intent utility.Intent
 	if err := json.Unmarshal(env.Data, &intent); err != nil {
-		h.refuse(ctx, kioskID, env.ID, "bad_payload", "intent payload is not valid JSON")
+		h.refuse(ctx, kioskID, env.ID, name, "bad_payload", "intent payload is not valid JSON")
 		return
 	}
 
@@ -73,14 +74,14 @@ func (h *Hub) dispatch(ctx context.Context, message domain.Message) {
 		intent.ID = env.ID
 	}
 	if intent.Target == "" || intent.Verb == "" {
-		h.refuse(ctx, kioskID, intent.ID, "bad_request", "target and verb are required")
+		h.refuse(ctx, kioskID, intent.ID, name, "bad_request", "target and verb are required")
 		return
 	}
 
 	select {
 	case h.queue <- job{kioskID: kioskID, unit: registered, intent: intent}:
 	default:
-		h.refuse(ctx, kioskID, intent.ID, "busy", "the hub is handling too many intents")
+		h.refuse(ctx, kioskID, intent.ID, name, "busy", "the hub is handling too many intents")
 	}
 }
 
@@ -161,7 +162,14 @@ func (h *Hub) fail(ctx context.Context, next job, failure utility.Failure) {
 	}, next.intent.ID)
 }
 
-// refuse answers an intent the hub would not accept.
-func (h *Hub) refuse(ctx context.Context, kioskID, correlationID, code, message string) {
-	h.publishFailureTo(ctx, kioskID, state.Failure{Code: code, Message: message, Refused: true}, correlationID)
+// refuse answers an intent the hub would not accept. name is the utility the intent
+// named, and it is empty for a message the hub could not read that far into: the
+// kiosk needs it to know which tile to mark.
+func (h *Hub) refuse(ctx context.Context, kioskID, correlationID, name, code, message string) {
+	h.publishFailureTo(ctx, kioskID, state.Failure{
+		Utility: name,
+		Code:    code,
+		Message: message,
+		Refused: true,
+	}, correlationID)
 }

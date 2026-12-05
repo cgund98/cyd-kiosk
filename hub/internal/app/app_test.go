@@ -23,6 +23,7 @@ type errorPayload struct {
 	Code      string `json:"code"`
 	Message   string `json:"message"`
 	Retryable *bool  `json:"retryable"`
+	Utility   string `json:"utility"`
 }
 
 type harness struct {
@@ -249,6 +250,10 @@ func TestFailureIsNotRetainedAndKeepsTheValue(t *testing.T) {
 	if data.Retryable == nil || !*data.Retryable {
 		t.Errorf("retryable = %v, want true", data.Retryable)
 	}
+	// The kiosk marks one tile from this, so it has to be the utility's name.
+	if data.Utility != "weather" {
+		t.Errorf("utility = %q, want weather", data.Utility)
+	}
 
 	if _, ok := h.state.Get("weather"); ok {
 		t.Error("a failed first refresh wrote a record")
@@ -441,6 +446,9 @@ func TestIntentRefusedUsesRefusedType(t *testing.T) {
 	if data.Retryable != nil {
 		t.Errorf("refusal carries retryable: %v", data.Retryable)
 	}
+	if data.Utility != "weather" {
+		t.Errorf("utility = %q, want weather", data.Utility)
+	}
 }
 
 func TestIntentFailureUsesFailedType(t *testing.T) {
@@ -464,6 +472,9 @@ func TestIntentFailureUsesFailedType(t *testing.T) {
 	data := decode[errorPayload](t, reply)
 	if data.Retryable == nil || !*data.Retryable {
 		t.Errorf("retryable = %v", data.Retryable)
+	}
+	if data.Utility != "weather" {
+		t.Errorf("utility = %q, want weather", data.Utility)
 	}
 
 	// A failed tap must not mark the utility down for good.
@@ -508,14 +519,17 @@ func (p panickingUtility) HandleIntent(context.Context, utility.Intent) (event.P
 
 func TestMalformedIntentIsAnswered(t *testing.T) {
 	cases := map[string]struct {
-		typ  string
-		data string
-		want string
+		typ     string
+		data    string
+		want    string
+		utility string
 	}{
-		"unknown utility": {event.IntentType("calendar"), `{"id":"t","target":"a","verb":"b"}`, "unknown_utility"},
-		"bad payload":     {event.IntentType("weather"), `"not an intent"`, "bad_payload"},
-		"missing target":  {event.IntentType("weather"), `{"id":"t","verb":"b"}`, "bad_request"},
-		"not an intent":   {event.ConfigType(), `{}`, "bad_type"},
+		"unknown utility": {event.IntentType("calendar"), `{"id":"t","target":"a","verb":"b"}`, "unknown_utility", "calendar"},
+		"bad payload":     {event.IntentType("weather"), `"not an intent"`, "bad_payload", "weather"},
+		"missing target":  {event.IntentType("weather"), `{"id":"t","verb":"b"}`, "bad_request", "weather"},
+		// A type that is not an intent names no utility, so the refusal cannot
+		// either. The kiosk falls back to a screen-level report.
+		"not an intent": {event.ConfigType(), `{}`, "bad_type", ""},
 	}
 
 	for name, tc := range cases {
@@ -557,6 +571,9 @@ func TestMalformedIntentIsAnswered(t *testing.T) {
 			}
 			if env := envelopeOf(t, reply); env.Type != event.RefusedType() {
 				t.Errorf("type = %q", env.Type)
+			}
+			if data.Utility != tc.utility {
+				t.Errorf("utility = %q, want %q", data.Utility, tc.utility)
 			}
 		})
 	}

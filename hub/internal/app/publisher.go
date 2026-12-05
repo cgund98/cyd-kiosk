@@ -73,12 +73,17 @@ func (h *Hub) publishFailureTo(ctx context.Context, kioskID string, failure stat
 func failureEvent(factory *event.Factory, failure state.Failure, correlationID string) (event.Envelope, error) {
 	var payload event.Payload
 	if failure.Refused {
-		payload = utility.RefusedPayload{Code: failure.Code, Message: failure.Message}
+		payload = utility.RefusedPayload{
+			Code:    failure.Code,
+			Message: failure.Message,
+			Utility: failure.Utility,
+		}
 	} else {
 		payload = utility.FailedPayload{
 			Code:      failure.Code,
 			Message:   failure.Message,
 			Retryable: failure.Retryable,
+			Utility:   failure.Utility,
 		}
 	}
 

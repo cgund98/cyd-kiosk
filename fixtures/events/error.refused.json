@@ -8,6 +8,7 @@
   "correlationid": "t-1",
   "data": {
     "code": "unsupported",
-    "message": "the weather tile has no controls"
+    "message": "the weather tile has no controls",
+    "utility": "weather"
   }
 }

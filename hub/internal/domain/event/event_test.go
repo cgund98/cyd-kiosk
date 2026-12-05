@@ -229,3 +229,32 @@ func TestFixturesDecode(t *testing.T) {
 		}
 	}
 }
+
+// Every error fixture names the utility it belongs to, because the kiosk marks one
+// tile from that field. A fixture without it would describe a hub that no longer
+// exists.
+func TestErrorFixturesNameTheirUtility(t *testing.T) {
+	dir := filepath.Join("..", "..", "..", "..", "fixtures", "events")
+
+	for _, name := range []string{"error.failed.json", "error.refused.json"} {
+		raw, err := os.ReadFile(filepath.Join(dir, name))
+		if err != nil {
+			t.Fatalf("read %s: %v", name, err)
+		}
+
+		var env event.Envelope
+		if err := json.Unmarshal(raw, &env); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+
+		var data struct {
+			Utility string `json:"utility"`
+		}
+		if err := json.Unmarshal(env.Data, &data); err != nil {
+			t.Fatalf("%s: data: %v", name, err)
+		}
+		if !event.ValidUtility(data.Utility) {
+			t.Errorf("%s: utility = %q, want a utility name", name, data.Utility)
+		}
+	}
+}

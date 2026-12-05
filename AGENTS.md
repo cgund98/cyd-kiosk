@@ -22,7 +22,8 @@ you must update in the same change.
 | A configuration option    | `hub/internal/factory/config.go` and `hub/internal/config/config.go` | [Configuration](docs/reference/configuration.md) |
 | An event type or payload  | `hub/internal/domain/event/`                      | [Events](docs/reference/events.md) and `fixtures/events/` |
 | A screen or utility       | `hub/internal/adapters/<utility>/`                | [Scope](docs/concepts/scope.md), [Tiles](docs/concepts/tiles.md), and a how-to guide |
-| Startup wiring, a module  | `hub/cmd/hub/main.go`                             | [Architecture](docs/concepts/architecture.md) |
+| Startup wiring, a module  | `hub/cmd/hub/main.go`                             | [Hub structure](docs/reference/hub/structure.md) |
+| A kiosk layer or consumer | `kiosk/src/app/consumers.cpp` and `scripts/check-kiosk-layers.sh` | [Kiosk structure](docs/reference/kiosk/structure.md) |
 
 ## Proposals
 
@@ -92,6 +93,11 @@ thing, cut the padding, and prefer `is` and `has` over rephrased substitutes.
 | Build the hub    | `make hub-build`      |
 | Test the hub     | `make hub-test`       |
 | Run the hub      | `make hub-run`        |
+| Test the kiosk   | `make kiosk-test`     |
+| Check kiosk layers | `make kiosk-lint`   |
+| Build the firmware | `cd kiosk && pio run` |
+| Flash the firmware | `make kiosk-flash` |
+| Watch the serial log | `make kiosk-monitor` |
 
 CI runs `make docs-check` and `make docs` on any change under `docs/`, in
 [.github/workflows/docs.yml](.github/workflows/docs.yml).

@@ -25,6 +25,8 @@ answers one question: how do I do this specific thing?
 - [Configure the hub](how-to/configure-the-hub.md) — point the hub at your broker
   and choose the utilities that run.
 - [Show the weather](how-to/show-the-weather.md) — add the weather tile.
+- [Build and flash the kiosk](how-to/build-and-flash.md) — from a fresh
+  checkout to a lit screen, and the four faults to check first.
 
 ## Reference
 
@@ -34,6 +36,12 @@ pins, file paths. No teaching, no opinions.
 - [Configuration](reference/configuration.md) — every setting and its default.
 - [Events](reference/events.md) — the message envelope, types, topics, and
   payloads.
+- [Hub structure](reference/hub/structure.md) — the package tree, the import
+  rules, and where a change goes.
+- [Kiosk structure](reference/kiosk/structure.md) — the file tree, the layer
+  rules, the fixed limits, and where a change goes.
+- [Kiosk loop](reference/kiosk/loop.md) — the tick's steps, the counters, and
+  where a tap is handled.
 
 ## Concepts
 
@@ -41,7 +49,12 @@ Understanding-oriented. Concept pages cover why the system works the way it
 does: design decisions, trade-offs, and how the parts fit.
 
 - [Scope](concepts/scope.md) — what the kiosk is for and what it leaves out.
-- [Architecture](concepts/architecture.md) — the pieces and how they talk.
+- [Architecture](concepts/architecture.md) — how the hub and kiosk fit
+  together.
+- [Hub architecture](concepts/hub-architecture.md) — why the hub runs a loop per
+  utility and keeps a failed value.
+- [Kiosk architecture](concepts/kiosk-architecture.md) — why one loop, why
+  revisions, and why status is derived.
 - [Tiles](concepts/tiles.md) — what exists versus what a tile shows.
 
 ## How these docs are organized

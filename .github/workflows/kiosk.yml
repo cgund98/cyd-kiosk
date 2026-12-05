@@ -1,0 +1,24 @@
+name: kiosk
+
+on:
+  push:
+    paths: ["kiosk/**", "fixtures/**", "scripts/check-kiosk-layers.sh", ".github/workflows/kiosk.yml"]
+  pull_request:
+    paths: ["kiosk/**", "fixtures/**", "scripts/check-kiosk-layers.sh", ".github/workflows/kiosk.yml"]
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The portable layer builds with a plain g++, so CI needs no toolchain
+      # download to catch a broken store or a payload drift.
+      - name: Layer rules
+        run: make kiosk-lint
+      - name: Host tests
+        run: make kiosk-test
+      # The .env reader is plain Python, so this needs no toolchain either.
+      - name: Settings reader
+        run: python3 kiosk/test/native/test_site_env.py
+      - name: Settings loader
+        run: python3 kiosk/test/native/test_load_site_env.py
